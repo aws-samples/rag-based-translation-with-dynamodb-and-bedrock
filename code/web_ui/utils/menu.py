@@ -14,7 +14,6 @@ def _check_password():
 
     with st.form("Credentials"):
         st.title("Amazon LLM Translate Tool")
-        st.caption("尝鲜版 用户名：:blue[demo_user] 密码: :blue[demo_password123]")
         
         username = st.text_input("Username")
         password = st.text_input("Password", type="password")
@@ -22,7 +21,7 @@ def _check_password():
         st.info(f"需要支持请联系 {config_data['support']}")
 
     if submitted:
-        if username in st.secrets["passwords"] and hmac.compare_digest(
+        if username in st.secrets["passwords"] and st.secrets.passwords[username] and hmac.compare_digest(
             password,
             st.secrets.passwords[username],
         ):

@@ -4,10 +4,17 @@
     {
       "Effect": "Allow",
       "Action": [
-        "ssm:GetParametersByPath",
+        "ssm:GetParameters",
         "ssm:PutParameter"
       ],
-      "Resource": "arn:aws:ssm:*:*:parameter/*"
+      "Resource": "arn:aws:ssm:*:*:parameter/translate_*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ssm:DescribeParameters"
+      ],
+      "Resource": "*"
     },
     {
       "Effect": "Allow",
@@ -52,7 +59,7 @@
         "glue:StartJobRun"
       ],
       "Resource": "arn:aws:glue:*:*:job/*"
-    }
+    },
     {
         "Effect": "Allow",
         "Action": "bedrock:ListFoundationModels",

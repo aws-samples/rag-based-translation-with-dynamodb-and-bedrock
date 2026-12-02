@@ -29,7 +29,7 @@ const ParameterStorePage = () => {
   const dispatch = useDispatch();
   const { parameters, loading, error, updateSuccess } = useSelector((state) => state.parameter);
 
-  const [path, setPath] = useState('/');
+  const [path, setPath] = useState('translate_');
   const [editingParameter, setEditingParameter] = useState(null);
   const [editValue, setEditValue] = useState('');
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -92,7 +92,7 @@ const ParameterStorePage = () => {
         <Form layout="inline" style={{ marginBottom: 16 }}>
           <Form.Item label="参数路径" style={{ flex: 1 }}>
             <Input
-              placeholder="输入参数路径，例如: /translate"
+              placeholder="输入参数名前缀，必须以 translate_ 开头"
               value={path}
               onChange={(e) => setPath(e.target.value)}
               onPressEnter={handleFetchParameters}

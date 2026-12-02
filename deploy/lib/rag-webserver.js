@@ -76,10 +76,18 @@ export class RagWebserverStack extends Stack {
       ec2Role.addToPolicy(new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
         actions: [
-          'ssm:GetParametersByPath',
+          'ssm:GetParameters',
           'ssm:PutParameter',
         ],
-        resources: ['arn:aws:ssm:*:*:parameter/*'],
+        resources: ['arn:aws:ssm:*:*:parameter/translate_*'],
+      }));
+
+      ec2Role.addToPolicy(new iam.PolicyStatement({
+        effect: iam.Effect.ALLOW,
+        actions: [
+          'ssm:DescribeParameters',
+        ],
+        resources: ['*'],
       }));
 
       ec2Role.addToPolicy(new iam.PolicyStatement({

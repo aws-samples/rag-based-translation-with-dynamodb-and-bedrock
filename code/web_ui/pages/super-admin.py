@@ -18,19 +18,32 @@ st.divider()
 
 ssm = boto3.client('ssm')
 
-def get_parameters_by_path(path):
+# Only Parameter Store entries whose name starts with this prefix may be read/written
+SSM_PARAMETER_PREFIX = 'translate_'
+
+def get_parameters_by_prefix(prefix):
     try:
-        response = ssm.get_parameters_by_path(
-            Path=path,
-            Recursive=True,
-            WithDecryption=True
-        )
-        return response['Parameters']
+        names = []
+        paginator = ssm.get_paginator('describe_parameters')
+        for page in paginator.paginate(
+            ParameterFilters=[{'Key': 'Name', 'Option': 'BeginsWith', 'Values': [prefix]}]
+        ):
+            names.extend(p['Name'] for p in page['Parameters'])
+
+        parameters = []
+        # GetParameters accepts at most 10 names per call
+        for i in range(0, len(names), 10):
+            response = ssm.get_parameters(Names=names[i:i + 10], WithDecryption=True)
+            parameters.extend(response['Parameters'])
+        return parameters
     except Exception as e:
         st.error(f"Error fetching parameters: {str(e)}")
         return []
 
 def update_parameter(name, value):
+    if not name.startswith(SSM_PARAMETER_PREFIX):
+        st.error(f"Only parameters starting with '{SSM_PARAMETER_PREFIX}' are allowed")
+        return False
     try:
         ssm.put_parameter(
             Name=name,
@@ -45,8 +58,8 @@ def update_parameter(name, value):
         return False
 
 def fetch_parameters():
-    if st.session_state.path:
-        st.session_state.parameters = get_parameters_by_path(st.session_state.path)
+    if st.session_state.path.startswith(SSM_PARAMETER_PREFIX):
+        st.session_state.parameters = get_parameters_by_prefix(st.session_state.path)
         for param in st.session_state.parameters:
             param_key = f"param_{param['Name']}"
             if param_key not in st.session_state:
@@ -55,7 +68,7 @@ def fetch_parameters():
                     'value': param['Value']
                 }
     else:
-        st.warning("Please enter a valid path.")
+        st.warning(f"Parameter name prefix must start with '{SSM_PARAMETER_PREFIX}'.")
 
 def toggle_edit(param_name):
     param_key = f"param_{param_name}"
@@ -78,10 +91,10 @@ st.title("AWS Parameter Store Manager")
 if 'parameters' not in st.session_state:
     st.session_state.parameters = []
 if 'path' not in st.session_state:
-    st.session_state.path = ""
+    st.session_state.path = SSM_PARAMETER_PREFIX
 
 # Input for parameter path
-st.session_state.path = st.text_input("Enter Parameter Store Path:", value=st.session_state.path)
+st.session_state.path = st.text_input("Enter Parameter Name Prefix:", value=st.session_state.path)
 st.button("Fetch Parameters", on_click=fetch_parameters)
 
 # Display parameters

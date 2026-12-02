@@ -1,11 +1,7 @@
 ## How to config simple authentication
 
-Config user and their roles in .streamlit/secrets.toml
+Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`, then config users, their passwords and roles in `.streamlit/secrets.toml`.
 
-## Example Users
-- Normal User
-> alice/password123
-- Admin
-> bob/password456
-- Super Admin
-> charlie/password789
+Use a unique, strong password for every user. `.streamlit/secrets.toml` is git-ignored and must not be committed.
+
+Roles can be `user`, `admin` or `super-admin`.

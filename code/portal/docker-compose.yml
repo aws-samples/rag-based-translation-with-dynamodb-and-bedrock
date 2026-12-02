@@ -10,7 +10,7 @@ services:
     environment:
       - AWS_REGION=${AWS_REGION:-ap-southeast-1}
       - UPLOAD_BUCKET=${UPLOAD_BUCKET:-687752207838-rag-translate-bucket}
-      - SECRET_KEY=${SECRET_KEY:-your-secret-key-for-jwt-replace-in-production}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set in .env}
       - USER_DEMO=${USER_DEMO:-}
       - USER_ADMIN=${USER_ADMIN:-}
       - USER_SUPERADMIN=${USER_SUPERADMIN:-}
