@@ -7,14 +7,24 @@ yaml_path = os.path.join(os.path.dirname(__file__), 'config.yaml')
 with open(yaml_path, 'r') as f:
     config_data = yaml.safe_load(f)
 
+# Passwords published in earlier versions of this sample; refuse to run while any user still has one
+PUBLISHED_PASSWORDS = {
+    "demo_password123", "password123", "password456", "password789",
+    "admin_password456", "superadmin_password789",
+}
+
 def _check_password():
     """Authenticate user and manage login state."""
+    if any(p in PUBLISHED_PASSWORDS for p in st.secrets["passwords"].values()):
+        st.error("This app is misconfigured: some users have a published sample password. "
+                 "Set unique passwords in .streamlit/secrets.toml.")
+        st.stop()
+
     if st.session_state.get("authenticated"):
         return True
 
     with st.form("Credentials"):
         st.title("Amazon LLM Translate Tool")
-        st.caption("尝鲜版 用户名：:blue[demo_user] 密码: :blue[demo_password123]")
         
         username = st.text_input("Username")
         password = st.text_input("Password", type="password")
@@ -22,7 +32,7 @@ def _check_password():
         st.info(f"需要支持请联系 {config_data['support']}")
 
     if submitted:
-        if username in st.secrets["passwords"] and hmac.compare_digest(
+        if username in st.secrets["passwords"] and st.secrets.passwords[username] and hmac.compare_digest(
             password,
             st.secrets.passwords[username],
         ):

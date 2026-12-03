@@ -252,3 +252,6 @@ temp
 cdk.out
 code/online_process/sample/go/go.sum
 code/online_process/sample/go/go_sample
+
+# Streamlit secrets (user passwords)
+code/web_ui/.streamlit/secrets.toml

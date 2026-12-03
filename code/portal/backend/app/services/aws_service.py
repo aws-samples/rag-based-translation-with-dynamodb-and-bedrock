@@ -218,17 +218,24 @@ class AWSService:
             return None
     
     # Parameter Store functions
-    async def get_parameters_by_path(self, path: str) -> List[Dict[str, Any]]:
+    async def get_parameters_by_prefix(self, prefix: str) -> List[Dict[str, Any]]:
         """
-        Get parameters from Parameter Store by path
+        Get parameters from Parameter Store whose name starts with prefix
         """
         try:
-            response = self.ssm.get_parameters_by_path(
-                Path=path,
-                Recursive=True,
-                WithDecryption=True
-            )
-            return response['Parameters']
+            names = []
+            paginator = self.ssm.get_paginator('describe_parameters')
+            for page in paginator.paginate(
+                ParameterFilters=[{'Key': 'Name', 'Option': 'BeginsWith', 'Values': [prefix]}]
+            ):
+                names.extend(p['Name'] for p in page['Parameters'])
+
+            parameters = []
+            # GetParameters accepts at most 10 names per call
+            for i in range(0, len(names), 10):
+                response = self.ssm.get_parameters(Names=names[i:i + 10], WithDecryption=True)
+                parameters.extend(response['Parameters'])
+            return parameters
         except Exception:
             return []
     

@@ -80,12 +80,6 @@ const LoginPage = () => {
             </Button>
           </Form.Item>
         </Form>
-
-        <div style={{ textAlign: 'center', marginTop: 16 }}>
-          <Typography.Text type="secondary">
-            尝鲜版 用户名：demo_user 密码: demo_password123
-          </Typography.Text>
-        </div>
       </Card>
     </div>
   );
