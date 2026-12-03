@@ -15,9 +15,7 @@ PUBLISHED_PASSWORDS = {
 
 def _check_password():
     """Authenticate user and manage login state."""
-    weak_users = [u for u, p in st.secrets["passwords"].items() if p in PUBLISHED_PASSWORDS]
-    if weak_users:
-        print(f"Users using a published sample password: {', '.join(weak_users)}")
+    if any(p in PUBLISHED_PASSWORDS for p in st.secrets["passwords"].values()):
         st.error("This app is misconfigured: some users have a published sample password. "
                  "Set unique passwords in .streamlit/secrets.toml.")
         st.stop()
