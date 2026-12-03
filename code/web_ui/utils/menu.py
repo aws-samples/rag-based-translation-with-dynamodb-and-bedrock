@@ -7,8 +7,21 @@ yaml_path = os.path.join(os.path.dirname(__file__), 'config.yaml')
 with open(yaml_path, 'r') as f:
     config_data = yaml.safe_load(f)
 
+# Passwords published in earlier versions of this sample; refuse to run while any user still has one
+PUBLISHED_PASSWORDS = {
+    "demo_password123", "password123", "password456", "password789",
+    "admin_password456", "superadmin_password789",
+}
+
 def _check_password():
     """Authenticate user and manage login state."""
+    weak_users = [u for u, p in st.secrets["passwords"].items() if p in PUBLISHED_PASSWORDS]
+    if weak_users:
+        print(f"Users using a published sample password: {', '.join(weak_users)}")
+        st.error("This app is misconfigured: some users have a published sample password. "
+                 "Set unique passwords in .streamlit/secrets.toml.")
+        st.stop()
+
     if st.session_state.get("authenticated"):
         return True
 
